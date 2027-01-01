@@ -1,67 +1,46 @@
-document.getElementById("form").onsubmit = async (e)=>{
-    e.preventDefault();
+const STEPS = ["Pending", "Approved", "Donor Assigned", "Completed"];
+const STEP_NAMES = ["Sent", "Verified", "Donor found", "Completed"];
 
-    let data = new FormData(e.target);
+function card(r) {
+  const at = STEPS.indexOf(r.status);
+  const steps = at < 0 ? "" : `<ol class="steps">${STEP_NAMES.map((name, i) =>
+    `<li class="${i <= at ? "done" : ""}">${name}</li>`).join("")}</ol>`;
+  const donor = r.donor && r.status === "Donor Assigned"
+    ? `<p class="contact"><b>${esc(r.donor)}</b> is your donor. Call ${tel(r.donor_phone)}</p>` : "";
+  const note = r.note ? `<p class="error">Reason: ${esc(r.note)}</p>` : "";
+  const open = ["Pending", "Approved", "Donor Assigned"].includes(r.status);
+  const buttons = open ? `<div class="row">
+    ${r.status === "Donor Assigned" ? `<button class="btn" data-do="complete" data-id="${esc(r._id)}">Blood received</button>` : ""}
+    <button class="btn line" data-do="cancel" data-id="${esc(r._id)}">Cancel request</button></div>` : "";
+  return `<article class="item">${drop(r.blood_group)}
+    <div class="title"><h3>${esc(r.patient || r.hospital)}</h3><span class="row">${urgencyTag(r.urgency)}${statusTag(r.status)}</span></div>
+    <p class="soft">${facts(units(r), esc(r.hospital), place(r), when(r.created_at))}</p>
+    <div class="more">${steps}${donor}${note}${buttons}</div></article>`;
+}
 
-    await fetch("/request", {
-        method:"POST",
-        body:data
-    });
+async function load() {
+  const requests = await api("/requests");
+  $("#cols").classList.toggle("has-items", requests.length > 0);
+  draw($("#list"), requests.map(card).join("") ||
+    empty("No requests yet", "Your requests and their progress will show here after you send the form."));
+}
 
-    alert("Request sent");
-};
-
-fetch("/requests")
-.then(res=>res.json())
-.then(data=>{
-    let list = document.getElementById("list");
-    data.forEach(r=>{
-        list.innerHTML += `<li>${r.blood_group} - ${r.status}</li>`;
-    });
+onSubmit($("#requestForm"), async (data) => {
+  const result = await api("/request", data);
+  $("#requestForm").reset();
+  toast(result.msg);
+  await load();
+  $("#list").scrollIntoView({ block: "center" });
 });
 
-document.getElementById("requestForm").onsubmit = function(e){
-    e.preventDefault();   // 🚀 THIS IS MOST IMPORTANT
+$("#list").addEventListener("click", async (e) => {
+  const button = e.target.closest("[data-do]");
+  if (!button) return;
+  const { do: action, id } = button.dataset;
+  const sure = await ask(action === "cancel"
+    ? { title: "Cancel this request?", text: "Donors will no longer see it. You can't undo this.", yes: "Cancel request" }
+    : { title: "Blood received?", text: "This closes the request and frees the donor.", yes: "Yes, received" });
+  if (sure) act(button, "/" + action, { id }, load);
+});
 
-    let data = new FormData(this);
-
-    fetch("/request", {
-        method: "POST",
-        body: data
-    })
-    .then(res => res.json())
-    .then(d => {
-        alert("Request submitted successfully!");
-
-        // OPTIONAL: switch to status automatically
-        showStatus();
-    })
-    .catch(err => console.log(err));
-};
-
-// LOAD STATUS
-function loadStatus(){
-    fetch("/requests")
-    .then(res=>res.json())
-    .then(data=>{
-        let list = document.getElementById("statusList");
-        list.innerHTML = "";
-
-        if(data.length === 0){
-            list.innerHTML = "<li>No requests found</li>";
-            return;
-        }
-
-        data.forEach(r=>{
-            list.innerHTML += `
-                <li>
-                    <b>${r.blood_group}</b> - ${r.city} <br>
-                    Status: <span style="color:yellow">${r.status}</span>
-                </li><br>
-            `;
-        });
-    })
-    .catch(err=>{
-        console.log(err);
-    });
-}
+keepFresh(load);

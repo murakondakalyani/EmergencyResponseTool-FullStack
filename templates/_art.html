@@ -1,0 +1,29 @@
+{% macro logo() %}<svg viewBox="0 0 22 28" aria-hidden="true"><path d="M11 0C11 0 0 11 0 17.5a11 10.5 0 0 0 22 0C22 11 11 0 11 0Z" fill="#fff"/><path d="M11 12v10M6 17h10" stroke="#c2102e" stroke-width="3"/></svg>{% endmacro %}
+
+{% macro blood_bag(cls="") %}
+<svg class="{{ cls }}" viewBox="0 0 440 560" aria-hidden="true">
+  <defs>
+    <clipPath id="bag"><path d="M92 92q0-34 34-34h188q34 0 34 34v250q0 60-62 78h-132q-62-18-62-78Z"/></clipPath>
+    <linearGradient id="blood" x1="0" x2="1"><stop offset="0" stop-color="#a80b25"/><stop offset="1" stop-color="#6f0618"/></linearGradient>
+    <linearGradient id="film" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f3c6cd"/></linearGradient>
+  </defs>
+  <circle cx="220" cy="300" r="216" fill="#d93650"/>
+  <path d="M220 0v34" stroke="#4a0613" stroke-width="10"/>
+  <path d="M196 62V46a24 24 0 0 1 48 0v16" fill="none" stroke="#4a0613" stroke-width="10"/>
+  <path d="M78 88q0-44 44-44h196q44 0 44 44v258q0 70-72 90H150q-72-20-72-90Z" fill="url(#film)"/>
+  <g clip-path="url(#bag)">
+    <rect x="80" y="50" width="290" height="390" fill="#f9dfe3"/>
+    <path d="M80 138q35-16 70 0t70 0 70 0 70 0v310H80Z" fill="url(#blood)"/>
+    <path d="M80 138q35-16 70 0t70 0 70 0 70 0v12q-35 16-70 0t-70 0-70 0-70 0Z" fill="#d22c48"/>
+    <path d="M300 50h60v400h-90q30-60 30-130Z" fill="#4a0613" opacity=".28"/>
+  </g>
+  <rect x="136" y="188" width="168" height="142" rx="8" fill="#fff"/>
+  <path d="M296 188h8v142h-8z" fill="#ecc9ce"/>
+  <text x="216" y="262" text-anchor="middle" font-size="66" font-weight="800" fill="#c2102e" font-family="Hanken Grotesk,Segoe UI,sans-serif">O−</text>
+  <path d="M158 286v26m7-26v26m9-26v26m5-26v26m10-26v26m7-26v26m5-26v26m10-26v26m8-26v26m5-26v26m9-26v26m8-26v26m6-26v26m9-26v26m8-26v26" stroke="#221316" stroke-width="3"/>
+  <path d="M108 104q0-26 24-28" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <rect x="164" y="428" width="24" height="30" rx="4" fill="#4a0613"/><rect x="252" y="428" width="24" height="30" rx="4" fill="#4a0613"/>
+  <path d="M176 458v102" stroke="#f3c6cd" stroke-width="13"/><path d="M176 458v102" stroke="#960a21" stroke-width="6"/>
+  <path d="M264 458v22q0 20 20 20h16" fill="none" stroke="#f3c6cd" stroke-width="13" stroke-linecap="round"/>
+</svg>
+{% endmacro %}

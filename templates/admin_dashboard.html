@@ -1,69 +1,20 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Admin Dashboard</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="dashboard-container">
-<div class="form-box admin-box">
-
-<button class="back-btn" onclick="goBack()">⬅ Back</button>
-
-<h2>Admin Dashboard</h2>
-
-<!-- NAVIGATION -->
-<div class="btn-group">
-    <button onclick="showSection('requests')">Requests</button>
-    <button onclick="showSection('donors')">Donors</button>
-    <button onclick="showSection('users')">Manage Users</button>
-    <button onclick="showSection('history')">History</button>
-</div>
-
-<!-- REQUESTS -->
-<div id="requests" class="section" style="display:none;">
-    <h3>Requests</h3>
-    <ul id="requestList"></ul>
-</div>
-
-<!-- DONORS -->
-<div id="donors" class="section" style="display:none;">
-    <h3>Donors</h3>
-    <ul id="donorList"></ul>
-</div>
-
-<!-- USERS -->
-<div id="users" class="section" style="display:none;">
-    <h3>All Users</h3>
-    <ul id="userList"></ul>
-</div>
-
-<!-- HISTORY -->
-<div id="history" class="section" style="display:none;">
-    <h3>Completed Requests</h3>
-    <ul id="historyList"></ul>
-</div>
-
-</div>
-</div>
-
-<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
-
-<script>
-function goBack(){ window.history.back(); }
-
-function showSection(id){
-    document.querySelectorAll(".section").forEach(s => s.style.display="none");
-    document.getElementById(id).style.display = "block";
-
-    if(id==="requests") loadRequests();
-    if(id==="donors") loadDonors();
-    if(id==="users") loadUsers();
-    if(id==="history") loadHistory();
-}
-</script>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<main class="wrap">
+  <div class="head"><h1>Emergency requests</h1></div>
+  <dl class="stats" id="stats"></dl>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="requests" aria-selected="true">Open requests</button>
+    <button role="tab" data-tab="donors" aria-selected="false">Donors</button>
+    <button role="tab" data-tab="users" aria-selected="false">Users</button>
+    <button role="tab" data-tab="history" aria-selected="false">History</button>
+  </div>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search name, city, hospital" aria-label="Search">
+    <select id="groupFilter" aria-label="Blood group"><option value="">All blood groups</option>{% for g in ["A+","A-","B+","B-","AB+","AB-","O+","O-"] %}<option>{{ g }}</option>{% endfor %}</select>
+  </div>
+  <div id="panel"></div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

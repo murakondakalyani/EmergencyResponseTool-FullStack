@@ -1,0 +1,35 @@
+{% from "_art.html" import logo, blood_bag %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} | Emergency Response Tool</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 0 28 28'%3E%3Cpath d='M11 0S0 11 0 17.5a11 10.5 0 0 0 22 0C22 11 11 0 11 0Z' fill='%23c2102e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% block bar %}
+<header class="top{{ '' if user else ' guest' }}"><div class="wrap">
+  <a class="brand" href="/" aria-label="Emergency Response home">{{ logo() }} <span>Emergency Response</span></a>
+  {% if user %}
+    <span class="who">{{ user.name }}</span>
+    {% block links %}{% endblock %}
+    <form action="/logout" method="post"><button class="btn clear">Log out</button></form>
+  {% else %}
+    <a href="/login">Log in</a>
+    <a class="btn clear" href="/register-page">Create account</a>
+  {% endif %}
+</div></header>
+{% endblock %}
+{% block content %}{% endblock %}
+<div id="toast" role="status" hidden></div>
+<dialog id="ask"><form method="dialog">
+  <h2 id="askTitle"></h2><p id="askText"></p>
+  <label id="askLabel">Reason<input id="askInput" maxlength="200" autocomplete="off"></label>
+  <div class="row"><button class="btn line" value="no" formnovalidate>Go back</button><button class="btn" id="askYes" value="yes"></button></div>
+</form></dialog>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
