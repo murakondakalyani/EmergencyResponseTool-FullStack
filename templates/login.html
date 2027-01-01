@@ -1,41 +1,19 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Login</title>
-
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="login-container">
-  <div class="form-box">
-
-    <button class="back-btn" onclick="goBack()">⬅ Back</button>
-
-    <h2 id="roleTitle"></h2>
-
-    <input id="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Password">
-
-    <button onclick="login()">Login</button>
-
-    <p>New User?</p>
-    <button onclick="goRegister()">Register</button>
-
-  </div>
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block bar %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <aside><a class="brand" href="/">{{ logo() }} Emergency Response</a><h1>Every request here is someone waiting</h1>{{ blood_bag("art") }}</aside>
+  <main><div>
+    <h2>Log in</h2>
+    <form id="authForm" data-url="/login">
+      <label>Email<input name="email" type="email" autocomplete="username" required autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="error" role="alert" hidden></p>
+      <button class="btn wide">Log in</button>
+    </form>
+    <p>New here? <a href="/register-page">Create an account</a></p>
+  </div></main>
 </div>
-
-<script>
-function goBack(){
-    window.history.back();
-}
-function goRegister(){
-    window.location = "/register-page";
-}
-</script>
-
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
-
-</body>
-</html>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

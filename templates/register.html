@@ -1,46 +1,24 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Login</title>
-
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="login-container">
-  <div class="form-box">
-
-    <button class="back-btn" onclick="goBack()">⬅ Back</button>
-    
-    <h2>Register</h2>
-
-    <input id="rname" placeholder="Name">
-    <input id="remail" placeholder="Email">
-    <input id="rpass" type="password" placeholder="Password">
-
-    <button onclick="register()">Register</button>
-
-    <p>Already have account?</p>
-    <button onclick="goLogin()">Login</button>
-
-  </div>
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block bar %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <aside><a class="brand" href="/">{{ logo() }} Emergency Response</a><h1>Ask for blood, or be the one who gives it</h1>{{ blood_bag("art") }}</aside>
+  <main><div>
+    <h2>Create your account</h2>
+    <form id="authForm" data-url="/register">
+      <fieldset><legend>What do you want to do?</legend><div class="pick" style="grid-template-columns:1fr 1fr">
+        <label><input type="radio" name="role" value="user" {{ 'checked' if request.args.get('role') != 'donor' }}><span>Request blood</span></label>
+        <label><input type="radio" name="role" value="donor" {{ 'checked' if request.args.get('role') == 'donor' }}><span>Donate blood</span></label>
+      </div></fieldset>
+      <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password (at least 8 characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <p class="error" role="alert" hidden></p>
+      <button class="btn wide">Create account</button>
+    </form>
+    <p>Already have an account? <a href="/login">Log in</a></p>
+  </div></main>
 </div>
-
-<script>
-function goBack(){
-    window.history.back();
-}
-
-function goLogin(){
-    window.location = "/login";
-}
-</script>
-
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
-
-</body>
-</html>
-
-
-
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

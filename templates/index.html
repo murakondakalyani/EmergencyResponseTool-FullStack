@@ -1,45 +1,40 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Select Role</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="container">
-    <h1>Select Your Role</h1>
-
-    <div class="card-container">
-
-        <div class="card" onclick="go('user')">
-            <h2>👤 User</h2>
-            <p>Request blood support</p>
-        </div>
-
-        <div class="card" onclick="go('donor')">
-            <h2>🩸 Donor</h2>
-            <p>Donate and save lives</p>
-        </div>
-
-        <div class="card" onclick="go('admin')">
-            <h2>⚙️ Admin</h2>
-            <p>Manage system</p>
-        </div>
-
+{% extends "base.html" %}
+{% block title %}Find a blood donor{% endblock %}
+{% block links %}<a href="/{{ user.role }}">My dashboard</a>{% endblock %}
+{% block content %}
+<section class="hero"><div class="wrap">
+  <div class="copy">
+    <h1>Find a blood donor in your city</h1>
+    <p>Send one request with proof from the hospital. Once it is verified, every matching donor nearby can see it and accept.</p>
+    <div class="row">
+      <a class="btn white" href="/register-page?role=user">I need blood</a>
+      <a class="btn clear" href="/register-page?role=donor">I want to donate</a>
     </div>
-</div>
+  </div>
+  {{ blood_bag() }}
+</div></section>
+<div class="call"><div class="wrap"><span>Life in danger right now? Don't wait for a match.</span><span>Ambulance <a href="tel:108">108</a></span><span>All emergencies <a href="tel:112">112</a></span></div></div>
 
-<script>
-function go(role){
-    if(role === "admin"){
-        window.location = "/admin-login";
-    } else {
-        localStorage.setItem("role", role);
-        window.location = "/login";
-    }
-}
-</script>
+<section class="band match"><div class="wrap">
+  <div>
+    <h2>Who can donate to whom</h2>
+    <p>Choose the patient's blood group to see which donors are suitable for red cells. The hospital always does the final cross-match.</p>
+    <div class="pick" role="radiogroup" aria-label="Patient's blood group">
+      {% for g in groups %}<label><input type="radio" name="patient_group" value="{{ g }}" {{ 'checked' if g == 'A+' }}><span>{{ g }}</span></label>{% endfor %}
+    </div>
+  </div>
+  <div><p id="matchText" aria-live="polite" style="margin-bottom:20px;font-weight:600"></p><div class="drops" id="drops"></div></div>
+</div></section>
 
-</body>
-</html>
+<section class="band"><div class="wrap">
+  <h2>From request to donor</h2>
+  <ol class="flow">
+    <li><h3>Request</h3><p>The family enters the blood group, hospital and city, and attaches proof.</p></li>
+    <li><h3>Verify</h3><p>The admin opens the proof and approves real emergencies.</p></li>
+    <li><h3>Match</h3><p>Available donors with suitable blood in the same city see the request.</p></li>
+    <li><h3>Donate</h3><p>A donor accepts, both sides get each other's phone number, and they meet at the hospital.</p></li>
+  </ol>
+</div></section>
+<footer class="foot"><div class="wrap"><span>Emergency Response Tool</span><a href="/admin-login">Admin login</a></div></footer>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

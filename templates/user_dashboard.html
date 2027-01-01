@@ -1,84 +1,35 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>User Dashboard</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="dashboard-container">
-
-    <div class="form-box">
-
-        <!-- BACK BUTTON -->
-        <button class="back-btn" onclick="goBack()">⬅ Back</button>
-
-        <h2>User Dashboard</h2>
-
-        <!-- BUTTONS -->
-        <div class="btn-group">
-            <button onclick="showRequest()">Request</button>
-            <button onclick="showStatus()">Status</button>
+{% extends "base.html" %}
+{% block title %}My requests{% endblock %}
+{% block content %}
+<main class="wrap">
+  <div class="head"><div><h1>Request blood</h1><p>Fill in the form once. This page updates by itself when a donor is found.</p></div></div>
+  <div class="cols" id="cols">
+    <section class="panel"><h2>New request</h2>
+      <form id="requestForm">
+        <fieldset><legend>Patient's blood group</legend><div class="pick">
+          {% for g in groups %}<label><input type="radio" name="blood_group" value="{{ g }}" required><span>{{ g }}</span></label>{% endfor %}
+        </div></fieldset>
+        <fieldset><legend>How soon is it needed?</legend><div class="pick three">
+          {% for u in urgency %}<label><input type="radio" name="urgency" value="{{ u }}" {{ 'checked' if u == 'Urgent' }}><span>{{ u }}</span></label>{% endfor %}
+        </div></fieldset>
+        <div class="two">
+          <label>Patient name<input name="patient" maxlength="80" required></label>
+          <label>Units needed<input name="units" type="number" min="1" max="10" value="1" required></label>
         </div>
-
-        <!-- REQUEST FORM -->
-        <form id="requestForm" enctype="multipart/form-data">
-            <input name="blood_group" placeholder="Blood Group" required>
-            <input name="hospital" placeholder="Hospital" required>
-            <input name="area" placeholder="Area" required>
-            <input name="city" placeholder="City" required>
-            <input type="file" name="proof" required>
-
-            <button type="submit">Submit Request</button>
-        </form>
-
-        <!-- STATUS SECTION -->
-        <div id="statusBox" style="display:none;">
-            <h3>Your Request Status</h3>
-            <ul id="statusList"></ul>
+        <label>Hospital<input name="hospital" maxlength="120" required></label>
+        <div class="two">
+          <label>Area<input name="area" maxlength="80" required></label>
+          <label>City<input name="city" maxlength="80" required></label>
         </div>
-
-    </div>
-
-</div>
-
-<!-- SCRIPT -->
-<script src="{{ url_for('static', filename='js/user.js') }}"></script>
-
-<script>
-function goBack(){
-    window.history.back();
-}
-
-function showRequest(){
-    document.getElementById("requestForm").style.display = "block";
-    document.getElementById("statusBox").style.display = "none";
-}
-
-function showStatus(){
-    document.getElementById("requestForm").style.display = "none";
-    document.getElementById("statusBox").style.display = "block";
-    loadStatus();   // 🔥 load data
-}
-
-document.getElementById("requestForm").onsubmit = function(e){
-    e.preventDefault();   // 🚀 STOP page reload
-
-    let data = new FormData(this);
-
-    fetch("/request", {
-        method: "POST",
-        body: data
-    })
-    .then(res => res.json())
-    .then(d => {
-        alert("Request Submitted Successfully!");
-    })
-    .catch(err => console.log(err));
-};
-
-</script>
-
-</body>
-</html>
+        <label>Your phone number<input name="phone" type="tel" autocomplete="tel" maxlength="20" required></label>
+        <label>Proof from the hospital<input name="proof" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" required></label>
+        <p class="small soft">PDF or photo, up to 8 MB. Only you and the admin can open it. Your phone number goes to the admin and the donor who helps you.</p>
+        <p class="error" role="alert" hidden></p>
+        <button class="btn wide">Send request</button>
+      </form>
+    </section>
+    <section><div class="list-head"><h2>Your requests</h2></div><div class="list" id="list"></div></section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/user.js') }}"></script>{% endblock %}

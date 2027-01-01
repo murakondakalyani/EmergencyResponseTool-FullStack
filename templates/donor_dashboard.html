@@ -1,61 +1,27 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Donor Dashboard</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="dashboard-container">
-
-    <div class="form-box">
-
-        <button class="back-btn" onclick="goBack()">⬅ Back</button>
-
-        <h2>Donor Dashboard</h2>
-
-        <div class="btn-group">
-            <button onclick="showRegister()">Register</button>
-            <button onclick="showRequests()">Requests</button>
+{% extends "base.html" %}
+{% block title %}Donor dashboard{% endblock %}
+{% block content %}
+<main class="wrap">
+  <div class="head"><div><h1>Requests you can help with</h1><p>You only see verified requests in your city that suit your blood group.</p></div></div>
+  <div class="cols" id="cols">
+    <section class="panel"><h2>Your donor profile</h2>
+      <form id="donorForm">
+        <fieldset><legend>Your blood group</legend><div class="pick">
+          {% for g in groups %}<label><input type="radio" name="blood_group" value="{{ g }}" required><span>{{ g }}</span></label>{% endfor %}
+        </div></fieldset>
+        <label>Name<input name="name" maxlength="80" value="{{ user.name }}" required></label>
+        <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="20" required></label>
+        <div class="two">
+          <label>Area<input name="area" maxlength="80" required></label>
+          <label>City<input name="city" maxlength="80" required></label>
         </div>
-
-        <!-- DONOR REGISTER -->
-        <form id="donorForm" style="display:none;">
-            <input name="name" placeholder="Name" required>
-            <input name="blood_group" placeholder="Blood Group" required>
-            <input name="area" placeholder="Area" required>
-            <input name="city" placeholder="City" required>
-
-            <button type="submit">Register</button>
-        </form>
-
-        <!-- REQUESTS -->
-        <div id="requestListBox" style="display:none;">
-            <h3>Available Requests</h3>
-            <ul id="requestList"></ul>
-        </div>
-
-    </div>
-
-</div>
-
-<script src="{{ url_for('static', filename='js/donor.js') }}"></script>
-
-<script>
-function goBack(){ window.history.back(); }
-
-function showRegister(){
-    donorForm.style.display="block";
-    requestListBox.style.display="none";
-}
-
-function showRequests(){
-    donorForm.style.display="none";
-    requestListBox.style.display="block";
-    loadRequests();
-}
-</script>
-
-</body>
-</html>
+        <p class="error" role="alert" hidden></p>
+        <button class="btn wide">Save profile</button>
+      </form>
+      <label class="switch" id="availableBox" hidden><span>Available to donate<small>Turn off to stop seeing new requests</small></span><input type="checkbox" role="switch" id="available"></label>
+    </section>
+    <section><div class="list" id="list"></div></section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/donor.js') }}"></script>{% endblock %}

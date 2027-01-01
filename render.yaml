@@ -1,0 +1,25 @@
+# Render Blueprint: describes how to host the app on https://render.com
+services:
+  - type: web
+    name: emergency-response-tool
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # One process only: the app keeps its locks and login limits in memory.
+    startCommand: waitress-serve --host=0.0.0.0 --port=$PORT --threads=8 app:app
+    healthCheckPath: /login
+    envVars:
+      - key: PRODUCTION
+        value: "1"
+      - key: STORAGE
+        value: mongo
+      - key: SECRET_KEY
+        generateValue: true
+      # Render asks for these three when you create the service.
+      - key: MONGO_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
